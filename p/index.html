@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Время пошло вспять</title>
+<meta name="claude:search" content="Музыкальная угадайка: три песни звучат задом наперед. Игрок слушает отрывок, пробует угадать песню и открывает ответ; после двух прослушиваний отрывок можно включить в обычном направлении. Оформлена как старинный пергамент. Песни наоборот, угадай мелодию.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{ /* один мир с первой игрой квеста: пергамент и чернила, колонка под телефон */
+  --paper:#ead7ad; --paper-hi:#f4e8c8; --ink:#3f2714; --ink-soft:#70502f; --he:#2f5d73; --she:#a3261f; --ok:#3f6b35;
+  --display:"Marck Script","Caveat",cursive; --hand:"Caveat","Marck Script",cursive; --body:"PT Serif",Georgia,serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 40%,var(--paper-hi),var(--paper) 60%,#c9ad74 100%) fixed,var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--he);outline-offset:3px}
+.sheet{max-width:460px;min-height:100%;margin:0 auto;padding:18px}
+.frame{border:3px solid var(--ink);border-radius:6px;outline:1px solid var(--ink);outline-offset:-9px;padding:26px 20px 22px;display:flex;flex-direction:column;gap:16px;background:rgba(255,248,225,.35);min-height:calc(100vh - 36px)}
+h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margin:0;text-align:center;text-wrap:balance}
+.sub{text-align:center;color:var(--ink-soft);margin:0;text-wrap:pretty}
+.btn{font-family:var(--hand);font-size:30px;padding:12px 10px;border:2.5px solid var(--ink);border-radius:8px;background:var(--paper-hi);box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)} .btn[disabled]{opacity:.45;box-shadow:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.song{border:2.5px solid var(--ink);border-radius:8px;padding:14px;background:rgba(255,250,235,.55);display:flex;flex-direction:column;gap:10px}
+.song h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0;line-height:1}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.song .btn{font-size:25px;padding:9px 6px}
+.ans{font-family:var(--hand);font-size:28px;line-height:1.1;margin:0;color:var(--ok);text-wrap:balance}
+.fin{font-family:var(--display);font-size:30px;line-height:1.15;text-align:center;margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+</style>
+<main class="sheet"><div class="frame">
+<h1>Время пошло вспять</h1>
+<p class="sub">Три песни запели задом наперед. Послушай каждую и назови ее красавице вслух.</p>
+<div id="list"></div>
+<p class="sub" id="empty" hidden>Песни еще настраиваются. Загляни чуть позже.</p>
+<p class="fin" id="fin" hidden>Вот время и пошло своим чередом. Ступай теперь в Ледник да загляни туда, где зима живет круглый год.</p>
+</div></main>
+<script>
+// Каждая песня: название и два файла рядом со страничкой, отрывок задом наперед и тот же отрывок как есть.
+const T=[];
+const $=id=>document.getElementById(id);
+const state={n:T.map(()=>0),open:T.map(()=>false)};
+let cur=null;
+function play(src,i,rev){ try{ if(cur){cur.pause();} cur=new Audio(src); cur.play().catch(()=>{}); if(rev){ state.n[i]++; render(); } }catch(e){} }
+function render(){
+  $("empty").hidden=T.length>0; $("list").style.cssText="display:flex;flex-direction:column;gap:12px";
+  $("list").innerHTML=T.map((t,i)=>`<section class="song"><h2>Песня ${["первая","вторая","третья"][i]||i+1}</h2>
+  <div class="row"><button class="btn" data-a="rev" data-i="${i}">Задом наперед</button><button class="btn" data-a="fwd" data-i="${i}" ${state.n[i]>=2?"":"disabled"}>Как есть</button></div>
+  ${state.open[i]?`<p class="ans">${t.name}</p>`:`<button class="btn" data-a="open" data-i="${i}">Угадал, покажи ответ</button>`}</section>`).join("");
+  $("fin").hidden=!(T.length&&state.open.every(Boolean));
+  window.claude?.hot?.snapshot?.(()=>state);
+}
+$("list").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=+b.dataset.i, a=b.dataset.a;
+  if(a==="rev") play(T[i].rev,i,true); else if(a==="fwd") play(T[i].fwd,i,false); else { state.open[i]=true; render(); } });
+function start(d){ if(d&&Array.isArray(d.n)&&d.n.length===T.length){ Object.assign(state,d); } render(); }
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body></html>

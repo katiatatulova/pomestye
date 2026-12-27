@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сигнал с озера</title>
+<meta name="claude:search" content="Страничка-загадка с азбукой Морзе. Круглое стекло мигает и пищит точками и тире, под ним таблица русской азбуки Морзе и поле для ответа. Игрок слушает сигнал, расшифровывает слово и вводит его. Оформлена как старинный пергамент. Морзянка, шифр, квест.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{ /* один мир с первой игрой квеста: пергамент и чернила, колонка под телефон */
+  --paper:#ead7ad; --paper-hi:#f4e8c8; --ink:#3f2714; --ink-soft:#70502f; --he:#2f5d73; --she:#a3261f; --ok:#3f6b35;
+  --display:"Marck Script","Caveat",cursive; --hand:"Caveat","Marck Script",cursive; --body:"PT Serif",Georgia,serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 40%,var(--paper-hi),var(--paper) 60%,#c9ad74 100%) fixed,var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--he);outline-offset:3px}
+.sheet{max-width:460px;min-height:100%;margin:0 auto;padding:18px}
+.frame{border:3px solid var(--ink);border-radius:6px;outline:1px solid var(--ink);outline-offset:-9px;padding:26px 20px 22px;display:flex;flex-direction:column;gap:16px;background:rgba(255,248,225,.35);min-height:calc(100vh - 36px)}
+h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margin:0;text-align:center;text-wrap:balance}
+.sub{text-align:center;color:var(--ink-soft);margin:0;text-wrap:pretty}
+.btn{font-family:var(--hand);font-size:30px;padding:12px 10px;border:2.5px solid var(--ink);border-radius:8px;background:var(--paper-hi);box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)} .btn[disabled]{opacity:.45;box-shadow:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.lamp{width:190px;height:190px;border-radius:50%;margin:4px auto;border:6px solid var(--ink);background:radial-gradient(circle at 35% 30%,#6d5a3c,#2c1d10 70%);box-shadow:inset 0 0 0 8px rgba(244,232,200,.25);transition:background .04s}
+.lamp.on{background:radial-gradient(circle at 50% 50%,#fffbe0,#ffd75a 55%,#e08a1c 100%);box-shadow:0 0 46px 14px rgba(255,205,80,.75),inset 0 0 0 8px rgba(255,255,255,.4)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dots{font-family:var(--body);font-size:26px;letter-spacing:3px;text-align:center;min-height:36px;margin:0;font-weight:700}
+.tbl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;font-size:21px;font-weight:700;letter-spacing:1px;border-top:1.5px solid var(--ink-soft);padding-top:12px}
+.tbl span{white-space:nowrap}.tbl b{font-family:var(--hand);font-size:26px;display:inline-block;width:26px;letter-spacing:0}
+.ans{display:flex;gap:10px}
+.ans input{flex:1;min-width:0;font-family:var(--hand);font-size:30px;text-transform:uppercase;padding:8px 12px;border:2.5px solid var(--ink);border-radius:8px;background:#fffaf0;color:var(--ink);letter-spacing:4px;text-align:center}
+.msg{font-family:var(--hand);font-size:28px;text-align:center;margin:0;min-height:34px;line-height:1.1;text-wrap:balance}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--she)}
+</style>
+<main class="sheet"><div class="frame">
+<h1>Сигнал с озера</h1>
+<p class="sub">Волшебное стекло мигает и пищит не просто так. Короткая вспышка означает точку, длинная означает тире. Прочти слово.</p>
+<div class="lamp" id="lamp" aria-hidden="true"></div>
+<div class="row"><button class="btn" id="play">Слушать</button><button class="btn" id="hint" disabled>Подсказка</button></div>
+<p class="dots" id="dots" aria-live="polite"></p>
+<form class="ans" id="form"><input id="answer" aria-label="Разгаданное слово" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="слово"><button class="btn" type="submit">Вот оно</button></form>
+<p class="msg" id="msg" aria-live="polite"></p>
+<div class="tbl" id="tbl" aria-label="Азбука Морзе"></div>
+</div></main>
+<script>
+const ABC={"А":".-","Б":"-...","В":".--","Г":"--.","Д":"-..","Е":".","Ж":"...-","З":"--..","И":"..","Й":".---","К":"-.-","Л":".-..","М":"--","Н":"-.","О":"---","П":".--.","Р":".-.","С":"...","Т":"-","У":"..-","Ф":"..-.","Х":"....","Ц":"-.-.","Ч":"---.","Ш":"----","Щ":"--.-","Ъ":"--.--","Ы":"-.--","Ь":"-..-","Э":"..-..","Ю":"..--","Я":".-.-"};
+const pretty=s=>s.replace(/\./g,"·").replace(/-/g,"−");
+const WORD=["В","О","Д","А"], U=230; // длина точки, мс
+const $=id=>document.getElementById(id);
+$("tbl").innerHTML=Object.entries(ABC).map(([k,v])=>`<span><b>${k}</b>${pretty(v)}</span>`).join("");
+let ctx=null, plays=0, busy=false, timers=[];
+function tone(on){
+  $("lamp").classList.toggle("on",on);
+  if(!ctx) return;
+  if(on){ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=640; g.gain.value=.18; o.connect(g).connect(ctx.destination); o.start(); tone.o=o; }
+  else if(tone.o){ try{tone.o.stop()}catch(e){} tone.o=null; }
+}
+function play(){
+  if(busy) return; busy=true; $("play").disabled=true;
+  try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); ctx.resume&&ctx.resume(); }catch(e){ ctx=null; }
+  let t=400;
+  WORD.forEach(ch=>{ for(const s of ABC[ch]){ const d=(s==="."?1:3)*U; timers.push(setTimeout(()=>tone(true),t)); timers.push(setTimeout(()=>tone(false),t+d)); t+=d+U; } t+=3*U; });
+  timers.push(setTimeout(()=>{ busy=false; plays++; $("play").disabled=false; $("play").textContent="Еще раз"; if(plays>=2) $("hint").disabled=false; save(); },t));
+}
+$("play").addEventListener("click",play);
+$("hint").addEventListener("click",()=>{ $("dots").textContent=WORD.map(c=>pretty(ABC[c])).join("   "); state.hint=true; save(); });
+const state={v:"",hint:false,done:false,plays:0};
+function check(){
+  const v=$("answer").value.trim().toUpperCase(); state.v=v;
+  if(!v){ $("msg").textContent=""; return; }
+  if(v==="ВОДА"){ state.done=true; $("msg").className="msg ok"; $("msg").textContent="Верно: ВОДА. Ступай к красавице за наградой)))"; }
+  else { $("msg").className="msg no"; $("msg").textContent="Стекло говорит другое. Послушай еще."; }
+  save();
+}
+$("form").addEventListener("submit",e=>{ e.preventDefault(); check(); });
+$("answer").addEventListener("input",()=>{ state.v=$("answer").value; save(); });
+function save(){ state.plays=plays; window.claude?.hot?.snapshot?.(()=>state); }
+function start(d){ if(d&&d.v){ $("answer").value=d.v; } if(d&&d.plays){ plays=d.plays; if(plays>=2) $("hint").disabled=false; } if(d&&d.hint){ $("hint").click(); } if(d&&d.done){ check(); } }
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body></html>

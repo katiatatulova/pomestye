@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кто из нас чаще</title>
+<meta name="claude:search" content="Игра-угадайка на десять раундов про переписку двоих. На каждом шаге показано слово, игрок выбирает, кто писал его чаще: добрый молодец, красавица или поровну, и видит две полоски с числами. Оформлена как старинный пергамент с картой поместья. Викторина, квиз, кто сказал это чаще.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{ /* один мир: пергамент и чернила; колонка под телефон, все в один экран */
+  --paper:#ead7ad; --paper-hi:#f4e8c8; --ink:#3f2714; --ink-soft:#70502f;
+  --he:#2f5d73; --she:#a3261f; --ok:#3f6b35;
+  --display:"Marck Script","Caveat",cursive; --hand:"Caveat","Marck Script",cursive; --body:"PT Serif",Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 40%,var(--paper-hi),var(--paper) 60%,#c9ad74 100%) fixed,var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--he);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sheet{max-width:460px;min-height:100%;margin:0 auto;padding:18px 18px 24px;display:flex;flex-direction:column;gap:14px}
+.frame{flex:1;border:3px solid var(--ink);border-radius:6px;outline:1px solid var(--ink);outline-offset:-9px;padding:26px 20px 22px;display:flex;flex-direction:column;gap:16px;background:rgba(255,248,225,.35)}
+h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margin:0;text-align:center;text-wrap:balance}
+.sub{text-align:center;color:var(--ink-soft);margin:0}
+.rule{display:flex;align-items:center;gap:10px;color:var(--ink-soft)}
+.rule::before,.rule::after{content:"";flex:1;border-top:1.5px solid currentColor;opacity:.6}
+.rule i{width:9px;height:9px;background:currentColor;transform:rotate(45deg)}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--hand);font-size:24px;color:var(--ink-soft)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots b{width:11px;height:11px;border:1.5px solid var(--ink);border-radius:50%;background:transparent}
+.dots b.ok{background:var(--ok)} .dots b.no{background:var(--she)} .dots b.now{box-shadow:0 0 0 3px rgba(63,39,20,.2)}
+.q{text-align:center;margin:0;color:var(--ink-soft)}
+.word{font-family:var(--hand);font-weight:700;font-size:56px;line-height:1.05;text-align:center;margin:4px 0 2px;text-wrap:balance;overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices button{font-family:var(--hand);font-size:30px;padding:12px 8px;border:2.5px solid var(--ink);border-radius:8px;background:var(--paper-hi);box-shadow:3px 3px 0 var(--ink)}
+.choices button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.choices .he{color:var(--he)} .choices .she{color:var(--she)} .choices .tie{grid-column:1/-1;font-size:26px;padding:8px}
+.choices button[disabled]{opacity:.45;box-shadow:none;cursor:default}
+.choices button.picked{opacity:1;background:var(--ink);color:var(--paper-hi)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;font-family:var(--hand);font-size:24px}
+.track{height:30px;border:2px solid var(--ink);border-radius:5px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.fill.he{background:var(--he)} .fill.she{background:var(--she)}
+.num{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:var(--paper-hi);padding:0 6px;border-radius:3px;font-family:var(--body);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.verdict{font-family:var(--hand);font-size:30px;text-align:center;margin:0}
+.verdict.ok{color:var(--ok)} .verdict.no{color:var(--she)}
+.note{margin:0;text-align:center;font-style:italic}
+.quotes{display:flex;flex-direction:column;gap:8px}
+.q-b{max-width:88%;padding:8px 12px 9px;border:2px solid;border-radius:14px;background:rgba(255,250,235,.7);font-size:16px;line-height:1.3}
+.q-b small{display:block;font-family:var(--hand);font-size:19px;line-height:1;margin-bottom:3px}
+.q-b.he{align-self:flex-start;border-color:var(--he);border-bottom-left-radius:3px}.q-b.he small{color:var(--he)}
+.q-b.she{align-self:flex-end;border-color:var(--she);border-bottom-right-radius:3px}.q-b.she small{color:var(--she)}
+.next{align-self:center;font-family:var(--hand);font-size:30px;padding:10px 28px;border:2.5px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--paper-hi)}
+.small{font-size:13px;color:var(--ink-soft);text-align:center;margin:0}
+.score{font-family:var(--display);font-size:72px;line-height:1;text-align:center;margin:0}
+[hidden]{display:none!important}
+</style>
+<main class="sheet">
+  <div class="frame" id="frame">
+    <!-- старт -->
+    <section id="intro" style="display:flex;flex-direction:column;gap:16px;flex:1">
+      <h1>Кто из нас чаще?</h1>
+      <div class="rule"><i></i></div>
+      <p class="sub">Два года добрый молодец и красавица писали друг другу письма. Одни слова чаще говорил он, другие она.</p>
+      <p class="sub">Десять слов. Про каждое угадай, кто писал его чаще.</p>
+      <div style="flex:1"></div>
+      <button class="next" id="start" type="button">Начать</button>
+      <p class="small">Счет идет по сообщениям в переписке с ноября 2024 года.</p>
+    </section>
+    <!-- раунд -->
+    <section id="round" hidden style="display:flex;flex-direction:column;gap:14px;flex:1">
+      <div class="top"><span id="step"></span><span id="pts"></span></div>
+      <div class="dots" id="dots"></div>
+      <p class="q">Кто писал это чаще?</p>
+      <p class="word" id="word"></p>
+      <div class="choices" id="choices">
+        <button type="button" class="he" data-a="he">Молодец</button>
+        <button type="button" class="she" data-a="she">Красавица</button>
+        <button type="button" class="tie" data-a="tie">Поровну</button>
+      </div>
+      <div id="reveal" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div class="bars">
+          <div class="bar"><span style="color:var(--he)">Молодец</span><div class="track"><div class="fill he" id="fhe"></div><span class="num" id="nhe"></span></div></div>
+          <div class="bar"><span style="color:var(--she)">Красавица</span><div class="track"><div class="fill she" id="fshe"></div><span class="num" id="nshe"></span></div></div>
+        </div>
+        <p class="verdict" id="verdict"></p>
+        <p class="note" id="note"></p>
+        <div class="quotes" id="quotes"></div>
+        <button class="next" id="next" type="button">Дальше</button>
+      </div>
+    </section>
+    <!-- итог -->
+    <section id="final" hidden style="display:flex;flex-direction:column;gap:14px;flex:1">
+      <h1>Счет доброго молодца</h1>
+      <p class="score" id="total"></p>
+      <p class="sub" id="totalNote"></p>
+      <div class="rule"><i></i></div>
+      <p class="note">За два года красавица отправила доброму молодцу 1448 сообщений со скобочками)))</p>
+      <div style="flex:1"></div>
+      <p class="verdict">Ступай к красавице за наградой.</p>
+      <button class="next" id="again" type="button" style="font-size:22px;background:transparent;color:var(--ink)">Сыграть еще раз</button>
+    </section>
+  </div>
+</main>
+<script>
+const ROUNDS=[
+ {w:")))",qhe:"Ну а что, мы с тобой клевые вместе )))",qshe:"Отложим это для следующего разговора))))",he:280,she:1448,note:"Красавица ставит скобочки в пять раз чаще. Что ни письмо, то улыбка."},
+ {w:"котик",qhe:"Ты мой котик, я тебя очень жду",qshe:"Доброе утро, котик. Я приду тебя обнимать через 5 минуток",he:469,she:327,note:"Добрый молодец зовет красавицу котиком куда чаще, чем она его."},
+ {w:"не отвлекайся",qhe:"Все, работай, не отвлекайся, я тоже буду)",qshe:"",he:42,she:0,note:"Красавица не написала этого ни разу. Видно, любит отвлекать)))"},
+ {w:"любимая / любимый",qhe:"Любимая, я уже соскучился по тебе ))",qshe:"Такой эскимос))) любимый мой",he:45,she:180,note:"Красавица говорит это вчетверо чаще. Запомни, добрый молодец."},
+ {w:"мурр",qhe:"Мурррр, проснулся в 5 утра посмотреть, все ли у тебя хорошо прошло )))",qshe:"Мурррр, обожаю!",he:62,she:33,note:"Кто бы мог подумать: мурчит в поместье добрый молодец."},
+ {w:"хочу",qhe:"Хочу тебя нежно обнять и позаботиться",qshe:"Хочу с тобой готовить))",he:803,she:801,note:"Восемьсот три против восьмисот одного. В желаниях вы равны."},
+ {w:"ржу",qhe:"Ржу, это я заглядываю тебе в душу ))",qshe:"Я, кстати, когда пишу «ржу», правда в голос смеюсь",he:24,she:155,note:"Молодец шутит, а красавица хохочет."},
+ {w:"спокойной ночи",qhe:"Спокойной ночи, Катюник)",qshe:"И тебе спокойной ночи, любимый",he:74,she:5,note:"Красавица, видно, засыпает раньше, чем успевает написать."},
+ {w:"красивая / красивый",qhe:"Вааааауууу, ну какая ты красивая",qshe:"Ну какой хорошенький, и красивый, и довольный кот",he:84,she:82,note:"Любуетесь друг другом одинаково."},
+ {w:"давай",qhe:"Давай завтра как раз на это выделим день после завтрака)",qshe:"Давай собирать ключи из путешествий?))",he:789,she:351,note:"Молодец зовет на дела вдвое чаще. Давай же дальше!"}
+];
+const NAMES={he:"Молодец",she:"Красавица",tie:"Поровну"};
+// правильный ответ: разница меньше 5% считается ничьей
+function truth(r){const m=Math.max(r.he,r.she);return Math.abs(r.he-r.she)/m<0.05?"tie":(r.he>r.she?"he":"she")}
+const $=id=>document.getElementById(id);
+let state={screen:"intro",i:0,answers:[]};
+function score(){return state.answers.filter((a,k)=>a===truth(ROUNDS[k])).length}
+function show(name){for(const s of["intro","round","final"])$(s).hidden=s!==name}
+function dots(){
+  $("dots").innerHTML=ROUNDS.map((r,k)=>{
+    const a=state.answers[k];const c=a==null?(k===state.i?"now":""):(a===truth(r)?"ok":"no");
+    return `<b class="${c}"></b>`}).join("");
+}
+function render(){
+  if(state.screen==="intro"){show("intro");return}
+  if(state.screen==="final"){
+    show("final");const s=score();$("total").textContent=s+" из "+ROUNDS.length;
+    $("totalNote").textContent=s>=8?"Добрый молодец знает свою красавицу как самого себя.":s>=5?"Добрый молодец знает немало, да не все.":"Есть повод перечитать письма вместе.";return}
+  show("round");const r=ROUNDS[state.i],a=state.answers[state.i];
+  $("step").textContent="Слово "+(state.i+1)+" из "+ROUNDS.length;$("pts").textContent="Верно: "+score();
+  dots();$("word").textContent="«"+r.w+"»";
+  for(const b of $("choices").querySelectorAll("button")){b.disabled=a!=null;b.classList.toggle("picked",a===b.dataset.a)}
+  $("reveal").hidden=a==null;
+  if(a!=null){
+    const m=Math.max(r.he,r.she,1);$("nhe").textContent=r.he;$("nshe").textContent=r.she;
+    requestAnimationFrame(()=>{$("fhe").style.width=Math.max(2,r.he/m*100)+"%";$("fshe").style.width=Math.max(2,r.she/m*100)+"%"});
+    const t=truth(r),ok=a===t;
+    $("verdict").className="verdict "+(ok?"ok":"no");
+    $("verdict").textContent=ok?"Верно!":"Не угадал. Ответ: "+NAMES[t].toLowerCase()+".";
+    $("note").textContent=r.note;
+    const qb=(c,who,t)=>t?`<div class="q-b ${c}"><small>${who}</small>${t.replace(/</g,"&lt;")}</div>`:"";
+    $("quotes").innerHTML=qb("he","из писем молодца",r.qhe)+qb("she","из писем красавицы",r.qshe);
+    $("next").textContent=state.i===ROUNDS.length-1?"К итогу":"Дальше";
+  }else{$("fhe").style.width="0";$("fshe").style.width="0"}
+}
+$("start").onclick=()=>{state={screen:"round",i:0,answers:[]};render()};
+$("again").onclick=()=>{state={screen:"intro",i:0,answers:[]};render()};
+$("choices").onclick=e=>{const b=e.target.closest("button");if(!b||state.answers[state.i]!=null)return;state.answers[state.i]=b.dataset.a;render()};
+$("next").onclick=()=>{if(state.i<ROUNDS.length-1){state.i++}else{state.screen="final"}render()};
+function start(saved){if(saved&&saved.screen&&Array.isArray(saved.answers))state=saved;render()}
+window.claude?.hot?.snapshot?.(()=>state);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
