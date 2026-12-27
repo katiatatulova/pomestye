@@ -41,27 +41,53 @@ h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margi
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .verdict{font-family:var(--hand);font-size:30px;line-height:1.1;text-align:center;margin:0;text-wrap:balance}
 .note{font-family:var(--display);font-size:30px;line-height:1.15;text-align:center;margin:0;text-wrap:balance}
+.rules{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:8px}
+.rules li::marker{font-family:var(--hand);font-size:22px}
+.why{margin:0;text-wrap:pretty}
+.place{text-align:center;margin:-10px 0 0;color:var(--ink-soft);font-style:italic}
 [hidden]{display:none!important}
 </style>
 <main class="sheet"><div class="frame">
 <h1>Найди дом</h1>
-<div class="top"><span id="count"></span></div>
-<div class="bino"><div class="view" id="view"></div></div>
-<p class="name" id="name"></p>
-<p class="mera" id="mera">мера счастья<b id="num"></b></p>
-<p class="verdict" id="verdict" hidden></p>
-<p class="note" id="note" hidden></p>
-<div class="row" id="row"><button class="btn" id="take">Беру</button><button class="btn" id="next">Дальше</button></div>
-<button class="btn" id="more" hidden>Глянуть еще раз</button>
-<p class="sub" id="rule">Мимо которого прошел, к тому дороги назад нет.</p>
+<section id="intro" style="display:flex;flex-direction:column;gap:16px">
+  <p class="sub">Дальнозоркое стекло покажет тебе десять домов из разных краев, один за другим.</p>
+  <ol class="rules">
+    <li>У каждого дома своя мера счастья, от 1 до 10: сколько счастья жило бы в нем.</li>
+    <li>Про каждый дом реши: «Беру» или «Дальше».</li>
+    <li>Сказал «Беру», и выбор сделан. Других домов ты уже не увидишь.</li>
+    <li>Сказал «Дальше», и дороги назад нет: к пропущенному дому не вернуться.</li>
+    <li>Десятый дом придется взять, какой есть.</li>
+  </ol>
+  <p class="verdict">Твоя задача: остановиться на самом счастливом доме.</p>
+  <button class="btn" id="start">Смотреть в стекло</button>
+</section>
+<section id="game" hidden style="display:flex;flex-direction:column;gap:14px">
+  <div class="top"><span id="count"></span></div>
+  <div class="bino"><div class="view" id="view"></div></div>
+  <p class="name" id="name"></p>
+  <p class="place" id="place"></p>
+  <p class="mera" id="mera">мера счастья<b id="num"></b></p>
+  <p class="verdict" id="verdict" hidden></p>
+  <p class="note" id="note" hidden></p>
+  <div class="row" id="row"><button class="btn" id="take">Беру</button><button class="btn" id="next">Дальше</button></div>
+  <button class="btn" id="more" hidden></button>
+  <p class="sub" id="rule">Мимо которого прошел, к тому дороги назад нет.</p>
+</section>
+<section id="why" hidden style="display:flex;flex-direction:column;gap:14px">
+  <p class="verdict">В чем был секрет</p>
+  <p class="why">Эту задачу математики зовут задачей о разборчивой невесте. Домов много, вернуться нельзя, а выбрать хочется лучший.</p>
+  <p class="why">Самый верный способ такой: первые три дома только смотреть и ни один не брать. А потом взять первый же, который лучше всех виденных. Здесь это был седьмой дом, тот самый, с камином в снегах.</p>
+  <p class="why">Мы с тобой тоже долго смотрели дома в разных краях. А лучшим оказался не самый большой и не самый красивый, а тот, где мы вместе.</p>
+  <p class="note">Спроси у красавицы письмо.</p>
+</section>
 </div></main>
 <script>
 // Порядок подобран так, что лучший дом стоит седьмым. Картинки d01.jpg … d11.jpg лежат рядом со страничкой; пока файла нет, дом рисуется сам.
-const H=[["Дом первый",4],["Дом второй",7],["Дом третий",2],["Дом четвертый",6],["Дом пятый",5],["Дом шестой",3],["Дом седьмой",10],["Дом восьмой",8],["Дом девятый",9],["Дом десятый",1]];
+const H=[["Дом среди виноградников","Тоскана, Италия",4],["Шале над облаками","Альпы, Швейцария",7],["Хижина в лесу","Лапландия, Финляндия",2],["Дом над океаном","Алгарве, Португалия",6],["Вилла в джунглях","Бали, Индонезия",5],["Дом с красной дверью","Лондон, Англия",3],["Дом с камином в снегах","Босния и Герцеговина",10],["Белый дом над морем","Санторини, Греция",8],["Ранчо на краю света","Патагония, Аргентина",9],["Башня из стекла","Дубай, Эмираты",1]];
 const $=id=>document.getElementById(id);
-const state={i:0,chosen:-1,fin:false};
-function drawn(k){ // запасной рисунок дома
-  const hue=(k*47+20)%360, roof=(k*83+350)%360, w=60+ (k*13)%40, h=46+(k*7)%30, tw=k%3===1, x=160-w/2, y=150-h;
+const state={screen:"intro",i:0,chosen:-1};
+function drawn(k){
+  const hue=(k*47+20)%360, roof=(k*83+350)%360, w=60+(k*13)%40, h=46+(k*7)%30, tw=k%3===1, x=160-w/2, y=150-h;
   return `<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Рисунок дома">
   <defs><linearGradient id="s${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${hue},55%,78%)"/><stop offset="1" stop-color="hsl(${(hue+40)%360},60%,90%)"/></linearGradient></defs>
   <rect width="320" height="190" fill="url(#s${k})"/><circle cx="${250-(k*17)%120}" cy="38" r="17" fill="#fff3c4"/>
@@ -70,7 +96,7 @@ function drawn(k){ // запасной рисунок дома
   ${tw?`<rect x="${x+w-10}" y="${y-34}" width="24" height="${h+34}" fill="#f1e2bf" stroke="#3f2714" stroke-width="2"/><path d="M${x+w-15} ${y-34} l17 -26 l17 26Z" fill="hsl(${roof},50%,42%)" stroke="#3f2714" stroke-width="2"/>`:""}
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f6ead0" stroke="#3f2714" stroke-width="2"/>
   <path d="M${x-9} ${y} L160 ${y-34-(k*3)%14} L${x+w+9} ${y}Z" fill="hsl(${roof},52%,45%)" stroke="#3f2714" stroke-width="2"/>
-  <rect x="${152}" y="${150-24}" width="16" height="24" fill="#7a4b2a" stroke="#3f2714" stroke-width="2"/>
+  <rect x="152" y="126" width="16" height="24" fill="#7a4b2a" stroke="#3f2714" stroke-width="2"/>
   <rect x="${x+9}" y="${y+12}" width="13" height="13" fill="#ffd978" stroke="#3f2714" stroke-width="2"/><rect x="${x+w-22}" y="${y+12}" width="13" height="13" fill="#ffd978" stroke="#3f2714" stroke-width="2"/>
   <path d="M${60+(k*29)%40} 152 v-30" stroke="#3f2714" stroke-width="3"/><circle cx="${60+(k*29)%40}" cy="112" r="${15+(k*3)%8}" fill="hsl(${(hue+110)%360},40%,34%)" stroke="#3f2714" stroke-width="2"/>
   </svg>`;
@@ -81,23 +107,28 @@ function show(k){
 }
 function render(){
   const s=state;
-  if(s.fin){ // одиннадцатый дом
-    show(10); $("count").textContent="дом одиннадцатый"; $("name").textContent="Наш дом"; $("mera").hidden=true; $("row").hidden=true; $("rule").hidden=true; $("verdict").hidden=true; $("more").hidden=true;
-    $("note").hidden=false; $("note").textContent="А самый лучший дом добрый молодец уже нашел. Тот, где его ждут. Спроси у красавицы письмо."; return;
-  }
-  const k=s.chosen>=0?s.chosen:s.i; show(k);
-  $("count").textContent=(s.chosen>=0?"твой дом: ":"дом ")+(k+1)+" из 10"; $("name").textContent=H[k][0]; $("num").textContent=H[k][1];
-  $("next").disabled=s.i>=9; $("row").hidden=s.chosen>=0; $("rule").hidden=s.chosen>=0;
-  if(s.chosen>=0){
-    const m=H[k][1]; $("verdict").hidden=false; $("more").hidden=false; $("more").textContent="А что там еще в стекле?";
-    $("verdict").textContent=m===10?"Вот это глаз! Ты выбрал самый счастливый дом из десяти.":m>=8?"Славный выбор: этот дом в тройке лучших. Самый счастливый стоял "+(k<6?"дальше":"раньше")+".":"Дом добрый, да могло быть и лучше: самый счастливый стоял "+(k<6?"дальше":"раньше")+".";
+  $("intro").hidden=s.screen!=="intro"; $("game").hidden=!(s.screen==="play"||s.screen==="chosen"||s.screen==="home"); $("why").hidden=s.screen!=="why";
+  if(s.screen==="home"){
+    show(10); $("count").textContent="дом одиннадцатый"; $("name").textContent="Наш дом"; $("place").textContent="Кипр"; $("mera").hidden=true; $("row").hidden=true; $("rule").hidden=true; $("verdict").hidden=true;
+    $("note").hidden=false; $("note").textContent="А самый лучший дом добрый молодец уже нашел. Тот, где его ждут.";
+    $("more").hidden=false; $("more").textContent="В чем был секрет?";
+  } else if(s.screen==="play"||s.screen==="chosen"){
+    const k=s.chosen>=0?s.chosen:s.i; show(k); $("mera").hidden=false; $("note").hidden=true;
+    $("count").textContent=(s.chosen>=0?"твой дом: ":"дом ")+(k+1)+" из 10"; $("name").textContent=H[k][0]; $("place").textContent=H[k][1]; $("num").textContent=H[k][2];
+    $("next").disabled=s.i>=9; $("row").hidden=s.chosen>=0; $("rule").hidden=s.chosen>=0; $("rule").textContent=s.i>=9?"Это последний дом. Дальше идти некуда.":"Мимо которого прошел, к тому дороги назад нет.";
+    $("verdict").hidden=s.chosen<0; $("more").hidden=s.chosen<0;
+    if(s.chosen>=0){
+      const m=H[k][2]; $("more").textContent="А что там еще в стекле?";
+      $("verdict").textContent=m===10?"Вот это глаз! Ты выбрал самый счастливый дом из десяти.":m>=8?"Славный выбор: этот дом в тройке лучших. Самый счастливый стоял "+(k<6?"дальше":"раньше")+".":"Дом добрый, да могло быть и лучше: самый счастливый стоял "+(k<6?"дальше":"раньше")+".";
+    }
   }
   window.claude?.hot?.snapshot?.(()=>state);
 }
-$("take").addEventListener("click",()=>{ state.chosen=state.i; render(); });
-$("next").addEventListener("click",()=>{ if(state.i<9){ state.i++; if(state.i===9){ $("rule").textContent="Это последний дом. Дальше идти некуда."; } render(); } });
-$("more").addEventListener("click",()=>{ state.fin=true; render(); });
-function start(d){ if(d&&typeof d.i==="number"){ Object.assign(state,d); } render(); }
+$("start").addEventListener("click",()=>{ state.screen="play"; render(); });
+$("take").addEventListener("click",()=>{ state.chosen=state.i; state.screen="chosen"; render(); });
+$("next").addEventListener("click",()=>{ if(state.i<9){ state.i++; render(); } });
+$("more").addEventListener("click",()=>{ state.screen=state.screen==="chosen"?"home":"why"; render(); scrollTo(0,0); });
+function start(d){ if(d&&d.screen){ Object.assign(state,d); } render(); }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
 </body></html>
