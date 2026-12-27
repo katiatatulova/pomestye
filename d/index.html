@@ -109,7 +109,7 @@ function render(){
   const s=state;
   $("intro").hidden=s.screen!=="intro"; $("game").hidden=!(s.screen==="play"||s.screen==="chosen"||s.screen==="home"); $("why").hidden=s.screen!=="why";
   if(s.screen==="home"){
-    show(10); $("count").textContent="дом одиннадцатый"; $("name").textContent="Наш дом"; $("place").textContent="Кипр"; $("mera").hidden=true; $("row").hidden=true; $("rule").hidden=true; $("verdict").hidden=true;
+    show(10); $("count").textContent="дом одиннадцатый"; $("name").textContent="Наш дом"; $("place").textContent=""; $("mera").hidden=true; $("row").hidden=true; $("rule").hidden=true; $("verdict").hidden=true;
     $("note").hidden=false; $("note").textContent="А самый лучший дом добрый молодец уже нашел. Тот, где его ждут.";
     $("more").hidden=false; $("more").textContent="В чем был секрет?";
   } else if(s.screen==="play"||s.screen==="chosen"){
