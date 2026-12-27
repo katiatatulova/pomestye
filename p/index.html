@@ -47,7 +47,7 @@ h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margi
 </div></main>
 <script>
 // Каждая песня: название и два файла рядом со страничкой, отрывок задом наперед и тот же отрывок как есть.
-const T=[];
+const T=[{name:"Моя Мишель, «Зима в сердце»",rev:"r1.mp3",fwd:"f1.mp3"},{name:"NEMIGA, «Молодость»",rev:"r2.mp3",fwd:"f2.mp3"},{name:"Елка, «Не брошу на полпути»",rev:"r3.mp3",fwd:"f3.mp3"}];
 const $=id=>document.getElementById(id);
 const state={n:T.map(()=>0),open:T.map(()=>false)};
 let cur=null;
