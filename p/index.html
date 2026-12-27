@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Время пошло вспять</title>
-<meta name="claude:search" content="Музыкальная угадайка: три песни звучат задом наперед. Игрок слушает отрывок, пробует угадать песню и открывает ответ; после двух прослушиваний отрывок можно включить в обычном направлении. Оформлена как старинный пергамент. Песни наоборот, угадай мелодию.">
+<meta name="claude:search" content="Музыкальная угадайка: пять песен звучат задом наперед. Игрок слушает отрывок, пробует угадать песню и открывает ответ; после двух прослушиваний отрывок можно включить в обычном направлении. Оформлена как старинный пергамент. Песни наоборот, угадай мелодию.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -40,21 +40,21 @@ h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margi
 </style>
 <main class="sheet"><div class="frame">
 <h1>Время пошло вспять</h1>
-<p class="sub">Три песни запели задом наперед. Послушай каждую и назови ее красавице вслух.</p>
+<p class="sub">Пять песен запели задом наперед. Послушай каждую и назови ее красавице вслух.</p>
 <div id="list"></div>
 <p class="sub" id="empty" hidden>Песни еще настраиваются. Загляни чуть позже.</p>
 <p class="fin" id="fin" hidden>Вот время и пошло своим чередом. Ступай теперь в Ледник да загляни туда, где зима живет круглый год.</p>
 </div></main>
 <script>
 // Каждая песня: название и два файла рядом со страничкой, отрывок задом наперед и тот же отрывок как есть.
-const T=[{name:"Моя Мишель, «Зима в сердце»",rev:"r1.mp3",fwd:"f1.mp3"},{name:"NEMIGA, «Молодость»",rev:"r2.mp3",fwd:"f2.mp3"},{name:"Елка, «Не брошу на полпути»",rev:"r3.mp3",fwd:"f3.mp3"}];
+const T=[{name:"Моя Мишель, «Зима в сердце»",rev:"r1.mp3",fwd:"f1.mp3"},{name:"NEMIGA, «Молодость»",rev:"r2.mp3",fwd:"f2.mp3"},{name:"Елка, «Не брошу на полпути»",rev:"r3.mp3",fwd:"f3.mp3"},{name:"Баста и Гуф, «Моя игра»",rev:"r4.mp3",fwd:"f4.mp3"},{name:"Imagine Dragons, «Thunder»",rev:"r5.mp3",fwd:"f5.mp3"}];
 const $=id=>document.getElementById(id);
 const state={n:T.map(()=>0),open:T.map(()=>false)};
 let cur=null;
 function play(src,i,rev){ try{ if(cur){cur.pause();} cur=new Audio(src); cur.play().catch(()=>{}); if(rev){ state.n[i]++; render(); } }catch(e){} }
 function render(){
   $("empty").hidden=T.length>0; $("list").style.cssText="display:flex;flex-direction:column;gap:12px";
-  $("list").innerHTML=T.map((t,i)=>`<section class="song"><h2>Песня ${["первая","вторая","третья"][i]||i+1}</h2>
+  $("list").innerHTML=T.map((t,i)=>`<section class="song"><h2>Песня ${["первая","вторая","третья","четвертая","пятая"][i]||i+1}</h2>
   <div class="row"><button class="btn" data-a="rev" data-i="${i}">Задом наперед</button><button class="btn" data-a="fwd" data-i="${i}" ${state.n[i]>=2?"":"disabled"}>Как есть</button></div>
   ${state.open[i]?`<p class="ans">${t.name}</p>`:`<button class="btn" data-a="open" data-i="${i}">Угадал, покажи ответ</button>`}</section>`).join("");
   $("fin").hidden=!(T.length&&state.open.every(Boolean));
