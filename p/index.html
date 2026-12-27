@@ -36,33 +36,41 @@ h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margi
 .song .btn{font-size:25px;padding:9px 6px}
 .ans{font-family:var(--hand);font-size:28px;line-height:1.1;margin:0;color:var(--ok);text-wrap:balance}
 .fin{font-family:var(--display);font-size:30px;line-height:1.15;text-align:center;margin:0;text-wrap:balance}
+.ask{font-family:var(--hand);font-size:24px;margin:0;color:var(--ink-soft)}
+.mark{font-family:var(--hand);font-size:26px;border:0;background:none;padding:0;text-align:left}
+.mark.y{color:var(--ok)} .mark.n{color:var(--she)}
+.finbox{border-top:2px solid var(--ink);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+.score{font-family:var(--display);font-size:40px;text-align:center;margin:0;color:var(--she)}
 [hidden]{display:none!important}
 </style>
 <main class="sheet"><div class="frame">
 <h1>Время пошло вспять</h1>
-<p class="sub">Пять песен запели задом наперед. Послушай каждую и назови ее красавице вслух.</p>
+<p class="sub">Пять песен запели задом наперед. Послушай каждую и назови ее красавице вслух. Потом открой ответ и отметь по-честному, угадал или нет.</p>
 <div id="list"></div>
 <p class="sub" id="empty" hidden>Песни еще настраиваются. Загляни чуть позже.</p>
-<p class="fin" id="fin" hidden>Вот время и пошло своим чередом. Ступай теперь в Ледник да загляни туда, где зима живет круглый год.</p>
+<div class="finbox" id="fin" hidden><p class="score" id="score"></p><p class="fin" id="praise"></p><p class="fin">Время снова идет своим чередом, и сегодня оно твое. С днем рождения, любимый!</p><p class="sub">Ступай теперь в Ледник да загляни туда, где зима живет круглый год.</p></div>
 </div></main>
 <script>
 // Каждая песня: название и два файла рядом со страничкой, отрывок задом наперед и тот же отрывок как есть.
 const T=[{name:"Моя Мишель, «Зима в сердце»",rev:"r1.mp3",fwd:"f1.mp3"},{name:"NEMIGA, «Молодость»",rev:"r2.mp3",fwd:"f2.mp3"},{name:"Елка, «Не брошу на полпути»",rev:"r3.mp3",fwd:"f3.mp3"},{name:"Баста и Гуф, «Моя игра»",rev:"r4.mp3",fwd:"f4.mp3"},{name:"Imagine Dragons, «Thunder»",rev:"r5.mp3",fwd:"f5.mp3"}];
 const $=id=>document.getElementById(id);
-const state={n:T.map(()=>0),open:T.map(()=>false)};
+const state={n:T.map(()=>0),open:T.map(()=>false),hit:T.map(()=>null)};
 let cur=null;
 function play(src,i,rev){ try{ if(cur){cur.pause();} cur=new Audio(src); cur.play().catch(()=>{}); if(rev){ state.n[i]++; render(); } }catch(e){} }
 function render(){
   $("empty").hidden=T.length>0; $("list").style.cssText="display:flex;flex-direction:column;gap:12px";
   $("list").innerHTML=T.map((t,i)=>`<section class="song"><h2>Песня ${["первая","вторая","третья","четвертая","пятая"][i]||i+1}</h2>
   <div class="row"><button class="btn" data-a="rev" data-i="${i}">Задом наперед</button><button class="btn" data-a="fwd" data-i="${i}" ${state.n[i]>=2?"":"disabled"}>Как есть</button></div>
-  ${state.open[i]?`<p class="ans">${t.name}</p>`:`<button class="btn" data-a="open" data-i="${i}">Угадал, покажи ответ</button>`}</section>`).join("");
-  $("fin").hidden=!(T.length&&state.open.every(Boolean));
+  ${state.open[i]?`<p class="ans">${t.name}</p>`+(state.hit[i]===null?`<p class="ask">Угадал добрый молодец?</p><div class="row"><button class="btn" data-a="yes" data-i="${i}">Угадал</button><button class="btn" data-a="no" data-i="${i}">Не угадал</button></div>`:`<button class="mark ${state.hit[i]?"y":"n"}" data-a="undo" data-i="${i}">${state.hit[i]?"✓ угадал":"✗ не угадал"}</button>`):`<button class="btn" data-a="open" data-i="${i}">Показать ответ</button>`}</section>`).join("");
+  const done=T.length>0&&state.hit.every(h=>h!==null), k=state.hit.filter(Boolean).length;
+  $("fin").hidden=!done;
+  if(done){ $("score").textContent="Угадано "+k+" из "+T.length;
+    $("praise").textContent= k===T.length?"Вот это слух! Хоть вспять пой, хоть вверх ногами, добрый молодец свою песню узнает.": k>=3?"Добрый молодец и задом наперед слышит главное.":"Не беда: зато теперь ты знаешь, как звучит время, когда оно идет вспять."; }
   window.claude?.hot?.snapshot?.(()=>state);
 }
 $("list").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const i=+b.dataset.i, a=b.dataset.a;
-  if(a==="rev") play(T[i].rev,i,true); else if(a==="fwd") play(T[i].fwd,i,false); else { state.open[i]=true; render(); } });
-function start(d){ if(d&&Array.isArray(d.n)&&d.n.length===T.length){ Object.assign(state,d); } render(); }
+  if(a==="rev") play(T[i].rev,i,true); else if(a==="fwd") play(T[i].fwd,i,false); else if(a==="open"){ state.open[i]=true; render(); } else if(a==="yes"||a==="no"){ state.hit[i]=a==="yes"; render(); } else if(a==="undo"){ state.hit[i]=null; render(); } });
+function start(d){ if(d&&Array.isArray(d.n)&&d.n.length===T.length&&Array.isArray(d.hit)){ Object.assign(state,d); } render(); }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
 </body></html>
